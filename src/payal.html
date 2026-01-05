@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Tourism Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 600px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: maroon;
+        }
+
+        label, input, select {
+            display: block;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: maroon;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e6f7ff;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Space Tourism Management</h1>
+
+        <!-- Login Form -->
+        <form id="login-form">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <!-- Select Destination -->
+        <div id="destination-form" style="display: none;">
+            <label for="destination">Select Destination:</label>
+            <select id="destination" name="destination">
+                <option value="Mars">Mars</option>
+                <option value="Moon">Moon</option>
+                <option value="Venus">Venus</option>
+                <option value="Jupiter">Jupiter</option>
+                <option value="Saturn">Saturn</option>
+            </select>
+            <label for="num-tickets">Number of Tickets:</label>
+            <input type="number" id="num-tickets" name="num-tickets" required>
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" required>
+            <label for="time">Time:</label>
+            <input type="time" id="time" name="time" required>
+            <button onclick="selectDestination()">Confirm Destination</button>
+        </div>
+
+        <!-- Display Ticket Info -->
+        <div id="ticket-info" class="info" style="display: none;">
+            <p>Your ticket is booked for <span id="selected-destination"></span>.</p>
+            <p>Total Cost: $<span id="ticket-price"></span></p>
+            <p>Remaining Seats: <span id="remaining-seats"></span</p>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript to handle form submission and show/hide elements
+        const loginForm = document.getElementById("login-form");
+        const destinationForm = document.getElementById("destination-form");
+        const ticketInfo = document.getElementById("ticket-info");
+
+        loginForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+            destinationForm.style.display = "block";
+            loginForm.style.display = "none";
+        });
+
+        function selectDestination() {
+            const selectedDestination = document.getElementById("destination").value;
+            const numTickets = document.getElementById("num-tickets").value;
+            const date = document.getElementById("date").value;
+            const time = document.getElementById("time").value;
+            const ticketPrice = 10000; // You can set the price dynamically based on the destination.
+            const remainingSeats = 10; // You can update this based on availability.
+
+            document.getElementById("selected-destination").textContent = selectedDestination;
+            document.getElementById("ticket-price").textContent = ticketPrice * numTickets;
+            document.getElementById("remaining-seats").textContent = remainingSeats - numTickets;
+
+            ticketInfo.style.display = "block";
+        }
+    </script>
+</body>
+</html>
+
+    

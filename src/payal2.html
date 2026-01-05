@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Space Tourism Management System</title>
+    <style>
+        body {
+            background-color: #FFFFFF; /* White background */
+            color: #800000; /* Maroon text color */
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+        }
+        .header {
+            background-color: #800000; /* Maroon header background */
+            color: #FFFFFF; /* White text color */
+            text-align: center;
+            padding: 20px;
+        }
+        .content {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Space Tourism Management System</h1>
+    </div>
+    <div class="container">
+        <div class="content">
+            <h2>Booking a Space Journey</h2>
+            <p>Welcome to the Space Tourism Management System. Please choose your destination:</p>
+            <select id="destination">
+                <option value="1">Low Earth Orbit</option>
+                <option value="2">Lunar Excursion</option>
+                <option value="3">Mars Exploration</option>
+            </select>
+            <br>
+            <p>Enter your age:</p>
+            <input type="number" id="age">
+            <br>
+            <button id="book-button">Book Now</button>
+            <br>
+            <div id="ticket-details"></div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById("book-button").addEventListener("click", function () {
+            var destinationChoice = document.getElementById("destination").value;
+            var age = document.getElementById("age").value;
+            var destinationName = document.getElementById("destination").options[document.getElementById("destination").selectedIndex].text;
+            var ticketDetails = "Destination: " + destinationName + "<br>Age: " + age;
+            document.getElementById("ticket-details").innerHTML = "<h2>Ticket Details</h2>" + ticketDetails;
+        });
+    </script>
+</body>
+</html>
