@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Tourism Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a2a 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        /* Animated stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Shooting stars (meteors) */
+        .meteors {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .meteor {
+            position: absolute;
+            width: 2px;
+            height: 80px;
+            background: linear-gradient(to bottom, rgba(0,255,255,0.8), rgba(255,255,255,0));
+            transform: rotate(-45deg);
+            opacity: 0;
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translateX(0) translateY(0) rotate(-45deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(300px) translateY(300px) rotate(-45deg);
+                opacity: 0;
+            }
+        }
+
+        /* Decorative planets */
+        .planets {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Mars - reddish with craters and atmosphere (largest, closest) */
+        .planet-1 {
+            width: 150px;
+            height: 150px;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 180, 140, 0.9), transparent 50%),
+                radial-gradient(ellipse at 35% 20%, rgba(200, 120, 60, 0.5) 0%, transparent 40%),
+                radial-gradient(ellipse at 65% 80%, rgba(150, 80, 30, 0.4) 0%, transparent 35%),
+                radial-gradient(circle at 50% 50%, #c44536 0%, #a6342a 40%, #8b2622 70%, #6d1b1a 100%);
+            top: 10%;
+            right: 8%;
+            box-shadow: 
+                0 0 40px rgba(255, 100, 50, 0.4),
+                inset -15px -15px 30px rgba(0, 0, 0, 0.4),
+                inset 10px 10px 20px rgba(255, 200, 150, 0.2);
+            animation: floatAndRotate 30s linear infinite;
+            z-index: 10; /* Make clickable */
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Neptune - deep blue with clouds (distant middle) */
+        .planet-2 {
+            width: 90px;
+            height: 90px;
+            background: 
+                radial-gradient(circle at 35% 25%, rgba(180, 220, 255, 0.8), transparent 45%),
+                radial-gradient(ellipse at 50% 30%, rgba(100, 180, 255, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 60%, rgba(150, 200, 255, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, #2744c2 0%, #1f36a1 40%, #18297f 70%, #0f1c5c 100%);
+            top: 45%;
+            left: 6%;
+            box-shadow: 
+                0 0 30px rgba(100, 150, 255, 0.4),
+                inset -10px -10px 20px rgba(0, 0, 0, 0.4),
+                inset 8px 8px 15px rgba(200, 220, 255, 0.2);
+            animation: floatAndRotateReverse 40s linear infinite;
+            z-index: 10; /* Make clickable */
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Saturn with ring (middle distance) */
+        .planet-3 {
+            width: 110px;
+            height: 110px;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 245, 220, 0.9), transparent 50%),
+                repeating-linear-gradient(0deg,
+                    rgba(255, 220, 150, 0.1) 0px,
+                    rgba(200, 160, 100, 0.05) 5px,
+                    transparent 10px),
+                radial-gradient(circle at 50% 50%, #f4d58d 0%, #e6c87a 40%, #d8b868 70%, #c4a556 100%);
+            bottom: 12%;
+            right: 15%;
+            box-shadow: 
+                0 0 25px rgba(255, 200, 100, 0.5),
+                inset -8px -8px 15px rgba(0, 0, 0, 0.3),
+                inset 6px 6px 12px rgba(255, 240, 200, 0.2);
+            animation: floatAndRotate 35s linear infinite;
+            position: relative;
+            z-index: 10; /* Make clickable */
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Saturn ring - front part */
+        .ring-front, .ring-back {
+            pointer-events: none;
+        }
+        .ring-front {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200%;
+            height: 40%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            border-radius: 50%;
+            background: 
+                linear-gradient(transparent 50%, rgba(200, 180, 100, 0.4) 50%, rgba(150, 130, 70, 0.6) 60%, rgba(100, 80, 40, 0.5) 70%, transparent 80%),
+                repeating-linear-gradient(0deg, 
+                    rgba(200, 180, 100, 0.3) 0px, 
+                    rgba(100, 80, 40, 0.2) 2px, 
+                    transparent 4px);
+            box-shadow: 
+                0 0 10px rgba(200, 180, 100, 0.3),
+                inset 0 0 15px rgba(0, 0, 0, 0.2);
+            box-sizing: border-box;
+            z-index: 2; /* In front of planet */
+        }
+
+        /* Saturn ring - back part */
+        .ring-back {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200%;
+            height: 40%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            border-radius: 50%;
+            background: 
+                linear-gradient(transparent 20%, rgba(200, 180, 100, 0.35) 20%, rgba(150, 130, 70, 0.5) 30%, rgba(100, 80, 40, 0.4) 40%, transparent 50%),
+                repeating-linear-gradient(0deg, 
+                    rgba(200, 180, 100, 0.25) 0px, 
+                    rgba(100, 80, 40, 0.15) 2px, 
+                    transparent 4px);
+            box-shadow: 
+                0 0 8px rgba(200, 180, 100, 0.2);
+            box-sizing: border-box;
+            z-index: 0; /* Behind planet */
+        }
+
+        /* Mercury */
+        .planet-4 {
+            width: 55px;
+            height: 55px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(200, 180, 160, 0.6), transparent 50%),
+                radial-gradient(ellipse at 55% 60%, rgba(120, 100, 80, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, #8a7a6b 0%, #6d5d4e 50%, #4c3f35 100%);
+            top: 12%;
+            left: 8%;
+            box-shadow:
+                0 0 18px rgba(150, 130, 110, 0.35),
+                inset -6px -6px 12px rgba(0, 0, 0, 0.35),
+                inset 4px 4px 8px rgba(220, 200, 180, 0.15);
+            animation: floatAndRotate 45s linear infinite;
+            z-index: 10;
+            cursor: pointer;
+            pointer-events: auto;
+            opacity: 0.9;
+        }
+
+        /* Venus */
+        .planet-5 {
+            width: 105px;
+            height: 105px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(255, 240, 200, 0.8), transparent 50%),
+                repeating-linear-gradient(45deg,
+                    rgba(245, 220, 170, 0.2) 0,
+                    rgba(220, 190, 130, 0.15) 10px,
+                    transparent 20px),
+                radial-gradient(circle at 50% 50%, #e8c97d 0%, #d4a556 50%, #a78038 100%);
+            top: 55%;
+            right: 3%;
+            box-shadow:
+                0 0 28px rgba(255, 200, 120, 0.45),
+                inset -10px -10px 20px rgba(0, 0, 0, 0.3),
+                inset 8px 8px 15px rgba(255, 245, 220, 0.2);
+            animation: floatAndRotateReverse 50s linear infinite;
+            z-index: 10;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Earth */
+        .planet-6 {
+            width: 100px;
+            height: 100px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(200, 240, 255, 0.8), transparent 50%),
+                radial-gradient(ellipse at 40% 35%, rgba(70, 160, 110, 0.5) 0, transparent 45%),
+                radial-gradient(ellipse at 60% 70%, rgba(60, 140, 90, 0.4) 0, transparent 40%),
+                radial-gradient(ellipse at 25% 60%, rgba(255, 255, 255, 0.45) 0, transparent 35%),
+                radial-gradient(ellipse at 55% 45%, rgba(255, 255, 255, 0.35) 0, transparent 30%),
+                radial-gradient(circle at 50% 50%, #4a8bc1 0%, #2e6aa2 50%, #1b4e7d 100%);
+            bottom: 10%;
+            left: 15%;
+            box-shadow:
+                0 0 30px rgba(100, 180, 255, 0.45),
+                inset -10px -10px 20px rgba(0, 0, 0, 0.3),
+                inset 8px 8px 15px rgba(200, 240, 255, 0.2);
+            animation: floatAndRotate 40s linear infinite;
+            z-index: 10;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Jupiter */
+        .planet-7 {
+            width: 170px;
+            height: 170px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(255, 235, 210, 0.9), transparent 50%),
+                repeating-linear-gradient(0deg,
+                    rgba(210, 150, 80, 0.35) 0,
+                    rgba(170, 120, 60, 0.25) 8px,
+                    rgba(230, 180, 120, 0.2) 16px,
+                    rgba(200, 150, 90, 0.15) 24px,
+                    transparent 32px),
+                radial-gradient(ellipse at 60% 55%, rgba(200, 80, 60, 0.5) 0, transparent 25%),
+                radial-gradient(circle at 50% 50%, #d4a56f 0%, #b78856 50%, #8a613c 100%);
+            top: 8%;
+            left: 30%;
+            box-shadow:
+                0 0 40px rgba(255, 180, 100, 0.5),
+                inset -15px -15px 30px rgba(0, 0, 0, 0.35),
+                inset 12px 12px 25px rgba(255, 240, 210, 0.2);
+            animation: floatAndRotateReverse 35s linear infinite;
+            z-index: 10;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Uranus */
+        .planet-8 {
+            width: 85px;
+            height: 85px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(220, 255, 255, 0.8), transparent 50%),
+                radial-gradient(circle at 50% 50%, #9fe7e7 0%, #6ed0d0 50%, #45a9a9 100%);
+            bottom: 25%;
+            right: 35%;
+            box-shadow:
+                0 0 25px rgba(150, 255, 255, 0.4),
+                inset -8px -8px 16px rgba(0, 0, 0, 0.3),
+                inset 6px 6px 12px rgba(220, 255, 255, 0.2);
+            animation: floatAndRotate 55s linear infinite;
+            z-index: 10;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Pluto (Bonus Dwarf Planet) */
+        .planet-9 {
+            width: 45px;
+            height: 45px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(220, 200, 190, 0.7), transparent 50%),
+                radial-gradient(ellipse at 55% 50%, rgba(180, 160, 150, 0.4) 0, transparent 40%),
+                radial-gradient(circle at 50% 50%, #c2b1a6 0%, #a39186 50%, #84756b 100%);
+            top: 70%;
+            left: 40%;
+            box-shadow:
+                0 0 12px rgba(180, 160, 140, 0.25),
+                inset -4px -4px 8px rgba(0, 0, 0, 0.3),
+                inset 3px 3px 6px rgba(230, 210, 190, 0.15);
+            animation: floatAndRotateReverse 60s linear infinite;
+            z-index: 10;
+            cursor: pointer;
+            pointer-events: auto;
+            opacity: 0.8;
+        }
+
+        /* Animation: float + slow rotation */
+        @keyframes floatAndRotate {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0px) rotate(360deg);
+            }
+        }
+
+        @keyframes floatAndRotateReverse {
+            0% {
+                transform: translateY(0px) rotate(360deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+
+        /* Planet Info Popup */
+        #planet-popup {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 320px;
+            z-index: 200;
+            pointer-events: auto;
+        }
+
+        .container {
+            position: relative;
+            z-index: 100;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            pointer-events: none;
+        }
+
+        .container > * {
+            pointer-events: auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .header p {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .passenger-block {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .passenger-block h4 {
+            color: #00ffff;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Style select dropdown options for better readability */
+        select option {
+            background-color: #1a1a3a;
+            color: white;
+        }
+
+        /* Only show invalid state after form submission attempt */
+        .form-error {
+            border-color: #ff4444 !important;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .destination-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #00ffff;
+        }
+
+        .admin-card {
+            border-left-color: #ff00ff;
+        }
+
+        .safety-card {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .safety-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .safety-card ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .safety-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .safety-card li:last-child {
+            border-bottom: none;
+        }
+
+        .passenger-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links button {
+            width: auto;
+            padding: 10px 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .glass-card {
+                padding: 20px;
+            }
+
+            .nav-links {
+                flex-direction: column;
+            }
+
+            .nav-links button {
+                width: 100%;
+            }
+
+            .planet-1 {
+                width: 80px;
+                height: 80px;
+            }
+
+            .planet-2 {
+                width: 60px;
+                height: 60px;
+            }
+
+            .planet-3 {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="meteors" id="meteors"></div>
+    <div class="planets" id="planets">
+        <div class="planet planet-1" data-planet="mars"></div>
+        <div class="planet planet-2" data-planet="neptune"></div>
+        <div class="planet planet-3" data-planet="saturn">
+                <div class="ring-back"></div>
+                <div class="ring-front"></div>
+            </div>
+        <div class="planet planet-4" data-planet="mercury"></div>
+        <div class="planet planet-5" data-planet="venus"></div>
+        <div class="planet planet-6" data-planet="earth"></div>
+        <div class="planet planet-7" data-planet="jupiter"></div>
+        <div class="planet planet-8" data-planet="uranus"></div>
+        <div class="planet planet-9" data-planet="pluto"></div>
+    </div>
+    
+    <!-- Planet Info Popup -->
+    <div id="planet-popup" class="glass-card hidden">
+        <button id="close-popup" class="btn-secondary" style="position: absolute; top: 10px; right: 10px; width: auto; padding: 5px 10px;">×</button>
+        <h3 id="popup-name" style="margin-bottom:10px; color:#00ffff;"></h3>
+        <p id="popup-fact1" style="margin-bottom:8px; color:#ccc;"></p>
+        <p id="popup-fact2" style="margin-bottom:8px; color:#ccc;"></p>
+        <p id="popup-fact3" style="color:#ccc;"></p>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Space Tourism Management System</h1>
+            <p>Your Journey to the Stars Begins Here</p>
+        </div>
+
+        <!-- Auth Section (Login/Register) -->
+        <div id="auth-section" class="glass-card">
+            <div class="tabs">
+                <button class="tab-btn active" id="login-tab-btn">Login</button>
+                <button class="tab-btn" id="register-tab-btn">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form-container">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">Login</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-username">Username:</label>
+                        <input type="text" id="login-username" required placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password:</label>
+                        <input type="password" id="login-password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit">Login</button>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form-container" class="hidden">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">Register</h2>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="register-username">Username:</label>
+                        <input type="text" id="register-username" required minlength="3" placeholder="Choose a username (min 3 characters)">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password:</label>
+                        <input type="password" id="register-password" required minlength="6" placeholder="Choose a password (min 6 characters)">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email:</label>
+                        <input type="email" id="register-email" required placeholder="Enter your email">
+                    </div>
+                    <button type="submit">Register</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- User Dashboard -->
+        <div id="user-dashboard" class="hidden">
+            <div class="glass-card">
+                <div id="user-greeting" style="margin-bottom: 20px;"></div>
+                <div class="nav-links">
+                    <button id="book-btn">Book Journey</button>
+                    <button id="my-bookings-btn">My Bookings</button>
+                    <button id="feedback-btn">Submit Feedback</button>
+                    <button id="logout-btn" class="btn-secondary">Logout</button>
+                </div>
+            </div>
+
+            <!-- Booking Section -->
+            <div id="booking-section" class="glass-card">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">Book Your Space Journey</h2>
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="destination">Select Destination:</label>
+                        <select id="destination" required>
+                            <option value="">-- Choose Destination --</option>
+                            <option value="Low Earth Orbit" data-price="50000">Low Earth Orbit ($50,000)</option>
+                            <option value="Lunar Excursion" data-price="150000">Lunar Excursion ($150,000)</option>
+                            <option value="Mars Exploration" data-price="500000">Mars Exploration ($500,000)</option>
+                            <option value="Venus Flyby" data-price="250000">Venus Flyby ($250,000)</option>
+                            <option value="Jupiter Orbit" data-price="750000">Jupiter Orbit ($750,000)</option>
+                            <option value="Saturn Rings Tour" data-price="1000000">Saturn Rings Tour ($1,000,000)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="num-tickets">Number of Tickets:</label>
+                        <input type="number" id="num-tickets" min="1" max="10" value="1" required placeholder="1-10">
+                    </div>
+                    <div id="passengers-container"></div>
+                    <div class="form-group">
+                        <label for="date">Travel Date:</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="launch-window">Select Launch Window:</label>
+                        <select id="launch-window" required>
+                            <option value="">-- Choose Launch Window --</option>
+                            <option value="06:00 AM">🚀 Morning Launch — 06:00 AM</option>
+                            <option value="12:00 PM">🚀 Midday Launch — 12:00 PM</option>
+                            <option value="06:00 PM">🚀 Evening Launch — 06:00 PM</option>
+                            <option value="10:00 PM">🚀 Night Launch — 10:00 PM</option>
+                        </select>
+                    </div>
+                    <button type="submit">Confirm Booking</button>
+                </form>
+            </div>
+
+            <!-- Ticket Info -->
+            <div id="ticket-info" class="glass-card hidden">
+                <div id="ticket-content"></div>
+                <button id="new-booking-btn" class="btn-secondary" style="margin-top: 20px;">Book Another Journey</button>
+            </div>
+
+            <!-- User Booking History -->
+            <div id="user-history" class="glass-card hidden">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">📋 My Bookings</h2>
+                <div id="user-history-content"></div>
+            </div>
+
+            <!-- Feedback Form -->
+            <div id="feedback-section" class="glass-card hidden">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">💬 Submit Feedback</h2>
+                <form id="feedback-form">
+                    <div class="form-group">
+                        <label for="feedback-text">Your Feedback:</label>
+                        <textarea id="feedback-text" required minlength="5" placeholder="Share your thoughts... (min 5 characters)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedback-rating">Rating:</label>
+                        <select id="feedback-rating" required>
+                            <option value="">-- Select Rating --</option>
+                            <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
+                            <option value="4">⭐⭐⭐⭐ (Good)</option>
+                            <option value="3">⭐⭐⭐ (Average)</option>
+                            <option value="2">⭐⭐ (Poor)</option>
+                            <option value="1">⭐ (Very Poor)</option>
+                        </select>
+                    </div>
+                    <button type="submit">Submit Feedback</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard" class="hidden">
+            <div class="glass-card">
+                <h2 style="margin-bottom: 20px; color: #ff00ff;">👨‍💼 Admin Panel</h2>
+                <div class="nav-links">
+                    <button id="all-bookings-btn">All Bookings</button>
+                    <button id="all-feedback-btn">All Feedback</button>
+                    <button id="admin-logout-btn" class="btn-secondary">Logout</button>
+                </div>
+            </div>
+
+            <!-- All Bookings -->
+            <div id="admin-bookings" class="glass-card">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">📊 All Booking History</h2>
+                <div id="admin-bookings-content"></div>
+            </div>
+
+            <!-- All Feedback -->
+            <div id="admin-feedback" class="glass-card hidden">
+                <h2 style="margin-bottom: 20px; color: #00ffff;">📝 All Feedback</h2>
+                <div id="admin-feedback-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Star background animation
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
+        // Shooting star animation
+        function createMeteor() {
+            const meteorsContainer = document.getElementById('meteors');
+            const meteor = document.createElement('div');
+            meteor.className = 'meteor';
+            meteor.style.left = Math.random() * 80 + 10 + '%';
+            meteor.style.top = Math.random() * 30 + '%';
+            meteorsContainer.appendChild(meteor);
+            meteor.style.animation = 'shoot 1.5s linear forwards';
+            setTimeout(() => {
+                if (meteor.parentNode === meteorsContainer) {
+                    meteorsContainer.removeChild(meteor);
+                }
+            }, 1500);
+            scheduleNextMeteor();
+        }
+
+        function scheduleNextMeteor() {
+            const delay = Math.random() * 6000 + 4000;
+            setTimeout(createMeteor, delay);
+        }
+
+        scheduleNextMeteor();
+
+        // Destination pricing data
+        const destinations = {
+            'Low Earth Orbit': 50000,
+            'Lunar Excursion': 150000,
+            'Mars Exploration': 500000,
+            'Venus Flyby': 250000,
+            'Jupiter Orbit': 750000,
+            'Saturn Rings Tour': 1000000
+        };
+
+        const maxCapacity = 50;
+        let passengerData = []; // Stores passenger details as we build the form
+
+        // Safe localStorage parsing with error handling
+        function safeJsonParse(str, fallback) {
+            if (str === null) {
+                return fallback;
+            }
+            try {
+                return JSON.parse(str);
+            } catch (e) {
+                console.warn('Failed to parse localStorage data, using fallback:', e);
+                return fallback;
+            }
+        }
+
+        // Initialize data from localStorage
+        let users = safeJsonParse(localStorage.getItem('spaceUsers'), [{"username":"admin","password":"admin123","email":"admin@spacetourism.com","isAdmin":true}]);
+        let bookings = safeJsonParse(localStorage.getItem('spaceBookings'), []);
+        let feedbacks = safeJsonParse(localStorage.getItem('spaceFeedbacks'), []);
+        let currentUser = safeJsonParse(localStorage.getItem('currentUser'), null);
+
+        // DOM elements
+        const authSection = document.getElementById('auth-section');
+        const userDashboard = document.getElementById('user-dashboard');
+        const adminDashboard = document.getElementById('admin-dashboard');
+        
+        // Auth elements
+        const loginTabBtn = document.getElementById('login-tab-btn');
+        const registerTabBtn = document.getElementById('register-tab-btn');
+        const loginFormContainer = document.getElementById('login-form-container');
+        const registerFormContainer = document.getElementById('register-form-container');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        
+        // User elements
+        const userGreeting = document.getElementById('user-greeting');
+        const bookBtn = document.getElementById('book-btn');
+        const myBookingsBtn = document.getElementById('my-bookings-btn');
+        const feedbackBtn = document.getElementById('feedback-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const bookingSection = document.getElementById('booking-section');
+        const ticketInfo = document.getElementById('ticket-info');
+        const ticketContent = document.getElementById('ticket-content');
+        const newBookingBtn = document.getElementById('new-booking-btn');
+        const bookingForm = document.getElementById('booking-form');
+        const userHistory = document.getElementById('user-history');
+        const userHistoryContent = document.getElementById('user-history-content');
+        const feedbackSection = document.getElementById('feedback-section');
+        const feedbackForm = document.getElementById('feedback-form');
+        const dateInput = document.getElementById('date');
+        const numTicketsInput = document.getElementById('num-tickets');
+        const passengersContainer = document.getElementById('passengers-container');
+        
+        // Admin elements
+        const allBookingsBtn = document.getElementById('all-bookings-btn');
+        const allFeedbackBtn = document.getElementById('all-feedback-btn');
+        const adminLogoutBtn = document.getElementById('admin-logout-btn');
+        const adminBookings = document.getElementById('admin-bookings');
+        const adminBookingsContent = document.getElementById('admin-bookings-content');
+        const adminFeedback = document.getElementById('admin-feedback');
+        const adminFeedbackContent = document.getElementById('admin-feedback-content');
+
+        // Set min date to today
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+        }
+        setMinDate();
+
+        // Generate passenger blocks dynamically
+        function generatePassengerBlocks() {
+            const count = parseInt(numTicketsInput.value) || 1;
+            // Preserve existing data if possible
+            const newPassengerData = [];
+            for (let i = 0; i < count; i++) {
+                if (passengerData[i]) {
+                    newPassengerData.push({ ...passengerData[i] });
+                } else {
+                    newPassengerData.push({ name: '', age: '' });
+                }
+            }
+            passengerData = newPassengerData;
+
+            // Render the blocks
+            passengersContainer.innerHTML = passengerData.map((p, index) => `
+                <div class="passenger-block">
+                    <h4>Passenger ${index + 1}</h4>
+                    <div class="form-group">
+                        <label for="passenger-name-${index}">Passenger Name:</label>
+                        <input type="text" id="passenger-name-${index}" required minlength="2" 
+                               value="${p.name}" placeholder="Enter passenger name">
+                    </div>
+                    <div class="form-group">
+                        <label for="passenger-age-${index}">Passenger Age:</label>
+                        <input type="number" id="passenger-age-${index}" min="18" max="120" required 
+                               value="${p.age}" placeholder="Minimum 18 years">
+                    </div>
+                </div>
+            `).join('');
+
+            // Attach event listeners to update passenger data
+            passengerData.forEach((p, index) => {
+                const nameInput = document.getElementById(`passenger-name-${index}`);
+                const ageInput = document.getElementById(`passenger-age-${index}`);
+                nameInput.addEventListener('input', (e) => {
+                    passengerData[index].name = e.target.value;
+                });
+                ageInput.addEventListener('input', (e) => {
+                    passengerData[index].age = e.target.value;
+                });
+            });
+        }
+
+        // Initialize passengers container with 1 passenger by default
+        numTicketsInput.addEventListener('input', generatePassengerBlocks);
+        generatePassengerBlocks(); // Initial call to show passenger 1 when form loads
+
+        // Tab switching
+        loginTabBtn.addEventListener('click', () => {
+            loginTabBtn.classList.add('active');
+            registerTabBtn.classList.remove('active');
+            loginFormContainer.classList.remove('hidden');
+            registerFormContainer.classList.add('hidden');
+        });
+
+        registerTabBtn.addEventListener('click', () => {
+            registerTabBtn.classList.add('active');
+            loginTabBtn.classList.remove('active');
+            registerFormContainer.classList.remove('hidden');
+            loginFormContainer.classList.add('hidden');
+        });
+
+        // Register
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value;
+            const email = document.getElementById('register-email').value.trim();
+
+            if (!username || username.length < 3) {
+                alert('Username must be at least 3 characters!');
+                return;
+            }
+
+            if (!password || password.length < 6) {
+                alert('Password must be at least 6 characters!');
+                return;
+            }
+
+            if (users.find(u => u.username === username)) {
+                alert('Username already exists!');
+                return;
+            }
+
+            const newUser = {
+                username,
+                password,
+                email,
+                isAdmin: false
+            };
+
+            users.push(newUser);
+            localStorage.setItem('spaceUsers', JSON.stringify(users));
+            alert('Registration successful! Please login.');
+            registerForm.reset();
+            loginTabBtn.click();
+        });
+
+        // Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const user = users.find(u => u.username === username && u.password === password);
+            if (!user) {
+                alert('Invalid username or password!');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            authSection.classList.add('hidden');
+
+            if (user.isAdmin) {
+                adminDashboard.classList.remove('hidden');
+                displayAllBookings();
+                displayAllFeedback();
+            } else {
+                userDashboard.classList.remove('hidden');
+                userGreeting.innerHTML = `<p>Welcome, <strong style="color:#ff00ff;">${user.username}</strong>!</p>`;
+                displayUserBookings();
+            }
+        });
+
+        // Function to check and update launch window availability
+        function updateLaunchWindowAvailability() {
+            const selectedDate = dateInput.value;
+            const destination = document.getElementById('destination').value;
+            const launchWindowSelect = document.getElementById('launch-window');
+
+            // If no date or destination selected, enable all options and reset text
+            if (!selectedDate || !destination) {
+                for (let option of launchWindowSelect.options) {
+                    option.disabled = false;
+                    if (option.value === "06:00 AM") option.textContent = "🚀 Morning Launch — 06:00 AM";
+                    if (option.value === "12:00 PM") option.textContent = "🚀 Midday Launch — 12:00 PM";
+                    if (option.value === "06:00 PM") option.textContent = "🚀 Evening Launch — 06:00 PM";
+                    if (option.value === "10:00 PM") option.textContent = "🚀 Night Launch — 10:00 PM";
+                }
+                return;
+            }
+
+            // Calculate booked tickets per launch window for the selected date and destination
+            const launchWindows = ["06:00 AM", "12:00 PM", "06:00 PM", "10:00 PM"];
+            const bookedPerWindow = {};
+            
+            launchWindows.forEach(window => {
+                bookedPerWindow[window] = bookings
+                    .filter(b => b.date === selectedDate && b.destination === destination && b.launchWindow === window)
+                    .reduce((sum, b) => sum + b.numTickets, 0);
+            });
+
+            // Update dropdown options
+            for (let option of launchWindowSelect.options) {
+                if (option.value === "") continue;
+                const booked = bookedPerWindow[option.value] || 0;
+                if (booked >= maxCapacity) {
+                    option.disabled = true;
+                    option.textContent = "❌ " + option.textContent.replace("🚀 ", "").replace("❌ ", "").split(" (")[0] + " (Fully Booked)";
+                } else {
+                    option.disabled = false;
+                    if (option.value === "06:00 AM") option.textContent = "🚀 Morning Launch — 06:00 AM";
+                    if (option.value === "12:00 PM") option.textContent = "🚀 Midday Launch — 12:00 PM";
+                    if (option.value === "06:00 PM") option.textContent = "🚀 Evening Launch — 06:00 PM";
+                    if (option.value === "10:00 PM") option.textContent = "🚀 Night Launch — 10:00 PM";
+                }
+            }
+        }
+
+        // Add event listeners to date and destination fields to update availability
+        dateInput.addEventListener('change', updateLaunchWindowAvailability);
+        document.getElementById('destination').addEventListener('change', updateLaunchWindowAvailability);
+
+        // User navigation
+        bookBtn.addEventListener('click', () => {
+            bookingSection.classList.remove('hidden');
+            ticketInfo.classList.add('hidden');
+            userHistory.classList.add('hidden');
+            feedbackSection.classList.add('hidden');
+            // Reset form and generate passenger blocks
+            bookingForm.reset();
+            passengerData = [];
+            generatePassengerBlocks();
+            updateLaunchWindowAvailability();
+        });
+
+        myBookingsBtn.addEventListener('click', () => {
+            bookingSection.classList.add('hidden');
+            ticketInfo.classList.add('hidden');
+            userHistory.classList.remove('hidden');
+            feedbackSection.classList.add('hidden');
+            displayUserBookings();
+        });
+
+        feedbackBtn.addEventListener('click', () => {
+            bookingSection.classList.add('hidden');
+            ticketInfo.classList.add('hidden');
+            userHistory.classList.add('hidden');
+            feedbackSection.classList.remove('hidden');
+        });
+
+        logoutBtn.addEventListener('click', logout);
+        adminLogoutBtn.addEventListener('click', logout);
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            userDashboard.classList.add('hidden');
+            adminDashboard.classList.add('hidden');
+            authSection.classList.remove('hidden');
+            loginForm.reset();
+        }
+
+        // Check if user is logged in on page load
+        if (currentUser) {
+            authSection.classList.add('hidden');
+            if (currentUser.isAdmin) {
+                adminDashboard.classList.remove('hidden');
+                displayAllBookings();
+                displayAllFeedback();
+            } else {
+                userDashboard.classList.remove('hidden');
+                userGreeting.innerHTML = `<p>Welcome, <strong style="color:#ff00ff;">${currentUser.username}</strong>!</p>`;
+                displayUserBookings();
+            }
+        }
+
+        // Booking form
+        bookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const destination = document.getElementById('destination').value;
+            const numTicketsInputVal = document.getElementById('num-tickets').value;
+            const date = dateInput.value;
+            const launchWindow = document.getElementById('launch-window').value;
+
+            const numTickets = parseInt(numTicketsInputVal);
+
+            if (!destination) {
+                alert('Please select a destination!');
+                return;
+            }
+
+            if (isNaN(numTickets) || numTickets < 1 || numTickets > 10) {
+                alert('Please enter a valid number of tickets (1-10)!');
+                return;
+            }
+
+            if (!date) {
+                alert('Please select a travel date!');
+                return;
+            }
+
+            if (!launchWindow) {
+                alert('Please select a launch window!');
+                return;
+            }
+
+            // Validate all passengers
+            const passengers = [];
+            for (let i = 0; i < numTickets; i++) {
+                const nameInput = document.getElementById(`passenger-name-${i}`);
+                const ageInput = document.getElementById(`passenger-age-${i}`);
+                const name = nameInput.value.trim();
+                const age = parseInt(ageInput.value);
+
+                if (!name || name.length < 2) {
+                    alert(`Please enter a valid name for Passenger ${i + 1} (min 2 characters)!`);
+                    nameInput.focus();
+                    return;
+                }
+                if (isNaN(age) || age < 18) {
+                    alert(`Passenger ${i + 1} must be at least 18 years old!`);
+                    ageInput.focus();
+                    return;
+                }
+                passengers.push({ name, age });
+            }
+
+            // Check if booking would exceed capacity
+            const bookedInWindow = bookings
+                .filter(b => b.date === date && b.destination === destination && b.launchWindow === launchWindow)
+                .reduce((sum, b) => sum + b.numTickets, 0);
+
+            if (bookedInWindow + numTickets > maxCapacity) {
+                alert(`This launch window is almost full! Only ${maxCapacity - bookedInWindow} seats left. Please select fewer tickets or another launch window.`);
+                return;
+            }
+
+            const pricePerTicket = destinations[destination];
+            const totalPrice = pricePerTicket * numTickets;
+            const remainingSeats = maxCapacity - (bookedInWindow + numTickets);
+
+            const booking = {
+                id: Date.now(),
+                user: currentUser.username,
+                email: currentUser.email,
+                destination,
+                numTickets,
+                passengers,
+                date,
+                launchWindow,
+                totalPrice,
+                remainingSeats,
+                bookedAt: new Date().toLocaleString()
+            };
+
+            bookings.push(booking);
+            localStorage.setItem('spaceBookings', JSON.stringify(bookings));
+
+            // Build ticket content with safety instructions
+            ticketContent.innerHTML = `
+                <div class="destination-card">
+                    <h3 style="margin-bottom:10px; color: #00ffff;">🎫 Your Ticket Details</h3>
+                    <p><strong>Destination:</strong> ${destination}</p>
+                    <p><strong>Passenger Count:</strong> ${numTickets}</p>
+                    <div>
+                        <strong>Passengers:</strong>
+                        <ul class="passenger-list">
+                            ${passengers.map((p, i) => `<li>${p.name} (${p.age} years old)</li>`).join('')}
+                        </ul>
+                    </div>
+                    <p><strong>Travel Date:</strong> ${date}</p>
+                    <p><strong>Launch Window:</strong> ${launchWindow}</p>
+                    <p><strong>Total Price:</strong> $${totalPrice.toLocaleString()}</p>
+                    <p><strong>Remaining Seats:</strong> ${remainingSeats}</p>
+                </div>
+                <div class="glass-card safety-card" style="margin-top:20px;">
+                    <h3>⚠️ Important Safety Instructions</h3>
+                    <ul>
+                        <li>✅ Arrive at least 3 hours before the launch window for pre-flight medical check and briefing.</li>
+                        <li>✅ Mandatory health screening; passengers with certain medical conditions may be restricted (heart conditions, pregnancy, etc.).</li>
+                        <li>✅ Follow crew instructions during zero-gravity transition and re-entry.</li>
+                        <li>✅ Secure all loose items; wear the provided pressure suit at all times during launch/landing.</li>
+                        <li>✅ Emergency procedures overview: oxygen mask located under seat, safety harness must be worn at all times when seated.</li>
+                    </ul>
+                </div>
+            `;
+
+            bookingSection.classList.add('hidden');
+            ticketInfo.classList.remove('hidden');
+            updateLaunchWindowAvailability();
+        });
+
+        newBookingBtn.addEventListener('click', () => {
+            ticketInfo.classList.add('hidden');
+            bookingSection.classList.remove('hidden');
+            bookingForm.reset();
+            passengerData = [];
+            generatePassengerBlocks();
+            updateLaunchWindowAvailability();
+        });
+
+        // Display user bookings
+        function displayUserBookings() {
+            if (!currentUser) return;
+            const userBookings = bookings.filter(b => b.user === currentUser.username);
+            if (userBookings.length === 0) {
+                userHistoryContent.innerHTML = '<p>No bookings yet. Book your first journey to the stars!</p>';
+                return;
+            }
+            userHistoryContent.innerHTML = userBookings.map(booking => `
+                <div class="destination-card">
+                    <p><strong>ID:</strong> ${booking.id}</p>
+                    <p><strong>Destination:</strong> ${booking.destination}</p>
+                    <p><strong>Date:</strong> ${booking.date} at ${booking.launchWindow}</p>
+                    <div>
+                        <strong>Passengers:</strong>
+                        <ul class="passenger-list">
+                            ${booking.passengers.map((p, i) => `<li>${p.name} (${p.age} years old)</li>`).join('')}
+                        </ul>
+                    </div>
+                    <p><strong>Total Price:</strong> $${booking.totalPrice.toLocaleString()}</p>
+                    <p><small>Booked on: ${booking.bookedAt}</small></p>
+                </div>
+            `).join('');
+        }
+
+        // Feedback form
+        feedbackForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = document.getElementById('feedback-text').value.trim();
+            const rating = document.getElementById('feedback-rating').value;
+
+            if (!text || text.length < 5) {
+                alert('Please enter feedback with at least 5 characters!');
+                return;
+            }
+
+            if (!rating) {
+                alert('Please select a rating!');
+                return;
+            }
+
+            const feedback = {
+                id: Date.now(),
+                user: currentUser.username,
+                email: currentUser.email,
+                text,
+                rating,
+                submittedAt: new Date().toLocaleString()
+            };
+
+            feedbacks.push(feedback);
+            localStorage.setItem('spaceFeedbacks', JSON.stringify(feedbacks));
+            alert('Thank you for your feedback!');
+            feedbackForm.reset();
+        });
+
+        // Admin navigation
+        allBookingsBtn.addEventListener('click', () => {
+            adminBookings.classList.remove('hidden');
+            adminFeedback.classList.add('hidden');
+        });
+
+        allFeedbackBtn.addEventListener('click', () => {
+            adminBookings.classList.add('hidden');
+            adminFeedback.classList.remove('hidden');
+        });
+
+        // Display all bookings for admin
+        function displayAllBookings() {
+            if (bookings.length === 0) {
+                adminBookingsContent.innerHTML = '<p>No bookings yet.</p>';
+                return;
+            }
+            adminBookingsContent.innerHTML = bookings.map(booking => `
+                <div class="destination-card admin-card">
+                    <p><strong>ID:</strong> ${booking.id}</p>
+                    <p><strong>User:</strong> ${booking.user} (${booking.email})</p>
+                    <p><strong>Destination:</strong> ${booking.destination}</p>
+                    <p><strong>Number of Tickets:</strong> ${booking.numTickets}</p>
+                    <div>
+                        <strong>Passengers:</strong>
+                        <ul class="passenger-list">
+                            ${booking.passengers.map((p, i) => `<li>${p.name} (${p.age} years old)</li>`).join('')}
+                        </ul>
+                    </div>
+                    <p><strong>Date:</strong> ${booking.date} at ${booking.launchWindow}</p>
+                    <p><strong>Total Price:</strong> $${booking.totalPrice.toLocaleString()}</p>
+                    <p><small>Booked on: ${booking.bookedAt}</small></p>
+                </div>
+            `).join('');
+        }
+
+        // Display all feedback for admin
+        function displayAllFeedback() {
+            if (feedbacks.length === 0) {
+                adminFeedbackContent.innerHTML = '<p>No feedback yet.</p>';
+                return;
+            }
+            adminFeedbackContent.innerHTML = feedbacks.map(fb => `
+                <div class="destination-card admin-card">
+                    <p><strong>ID:</strong> ${fb.id}</p>
+                    <p><strong>User:</strong> ${fb.user} (${fb.email})</p>
+                    <p><strong>Rating:</strong> ${'⭐'.repeat(parseInt(fb.rating))}</p>
+                    <p><strong>Feedback:</strong> ${fb.text}</p>
+                    <p><small>Submitted on: ${fb.submittedAt}</small></p>
+                </div>
+            `).join('');
+        }
+
+        // Planet Info Data
+        const planetData = {
+            mercury: {
+                name: "Mercury",
+                facts: [
+                    "Distance from Sun: 57.9 million km",
+                    "Diameter: 4,879 km",
+                    "Notable feature: Closest planet to the Sun, with extreme temperature swings"
+                ]
+            },
+            venus: {
+                name: "Venus",
+                facts: [
+                    "Distance from Sun: 108.2 million km",
+                    "Diameter: 12,104 km",
+                    "Notable feature: Hottest planet due to its thick, heat-trapping atmosphere"
+                ]
+            },
+            earth: {
+                name: "Earth",
+                facts: [
+                    "Distance from Sun: 149.6 million km",
+                    "Diameter: 12,742 km",
+                    "Notable feature: Only known planet to support life, with 71% water coverage"
+                ]
+            },
+            mars: {
+                name: "Mars",
+                facts: [
+                    "Distance from Sun: 227.9 million km",
+                    "Diameter: 6,779 km",
+                    "Notable feature: Home to Olympus Mons, the largest volcano in the solar system"
+                ]
+            },
+            jupiter: {
+                name: "Jupiter",
+                facts: [
+                    "Distance from Sun: 778.5 million km",
+                    "Diameter: 139,820 km",
+                    "Notable feature: Largest planet, with the Great Red Spot storm"
+                ]
+            },
+            saturn: {
+                name: "Saturn",
+                facts: [
+                    "Distance from Sun: 1.43 billion km",
+                    "Diameter: 116,460 km",
+                    "Notable feature: Its iconic rings are made mostly of ice and rock"
+                ]
+            },
+            uranus: {
+                name: "Uranus",
+                facts: [
+                    "Distance from Sun: 2.87 billion km",
+                    "Diameter: 50,724 km",
+                    "Notable feature: Rotates on its side, with a pale blue-green color"
+                ]
+            },
+            neptune: {
+                name: "Neptune",
+                facts: [
+                    "Distance from Sun: 4.5 billion km",
+                    "Diameter: 49,244 km",
+                    "Notable feature: Has the strongest winds in the solar system, up to 2,100 km/h"
+                ]
+            },
+            pluto: {
+                name: "Pluto (Dwarf Planet)",
+                facts: [
+                    "Distance from Sun: ~5.9 billion km",
+                    "Diameter: 2,377 km",
+                    "Notable feature: Reclassified as a dwarf planet in 2006, has a heart-shaped ice plain"
+                ]
+            }
+        };
+
+        // DOM Elements for Popup
+        const planetPopup = document.getElementById('planet-popup');
+        const closePopupBtn = document.getElementById('close-popup');
+        const popupName = document.getElementById('popup-name');
+        const popupFact1 = document.getElementById('popup-fact1');
+        const popupFact2 = document.getElementById('popup-fact2');
+        const popupFact3 = document.getElementById('popup-fact3');
+        const planetElements = document.querySelectorAll('.planet');
+
+        // Show Popup
+        function showPopup(planetKey, event) {
+            const data = planetData[planetKey];
+            popupName.textContent = data.name;
+            popupFact1.textContent = data.facts[0];
+            popupFact2.textContent = data.facts[1];
+            popupFact3.textContent = data.facts[2];
+            planetPopup.classList.remove('hidden');
+        }
+
+        // Hide Popup
+        function hidePopup() {
+            planetPopup.classList.add('hidden');
+        }
+
+        // Add Click Listeners to Planets
+        planetElements.forEach(planet => {
+            planet.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const planetKey = planet.dataset.planet;
+                showPopup(planetKey, e);
+            });
+        });
+
+        // Close Popup Buttons
+        closePopupBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hidePopup();
+        });
+        document.addEventListener('click', (e) => {
+            if (!planetPopup.contains(e.target) && !Array.from(planetElements).some(el => el.contains(e.target))) {
+                hidePopup();
+            }
+        });
+    </script>
+</body>
+</html>
